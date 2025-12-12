@@ -1,0 +1,64 @@
+<div class="container p-4">
+  <h2 class="mb-3">🔖 Generador de QR (por Establecimiento)</h2>
+
+  <div *ngIf="loading" class="mt-3">
+    <div class="spinner-border" role="status"></div>
+    <span class="ms-2">Cargando...</span>
+  </div>
+
+  <div *ngIf="error" class="alert alert-warning mt-3">
+    {{ error }}
+  </div>
+
+  <!-- 1) Selector de establecimiento -->
+  <div class="card p-3 shadow-sm mt-3">
+    <label class="form-label fw-bold">Selecciona Establecimiento</label>
+
+    <select class="form-select" (change)="onSelectEst(($any($event.target)).value)">
+      <option value="">-- Seleccionar --</option>
+      <option *ngFor="let est of establecimientos" [value]="est._id">
+        {{ est.nombre || est['identificador'] || est._id }}
+      </option>
+    </select>
+
+    <!-- 2) Solo si hay establecimiento elegido aparece el input numérico -->
+    <div *ngIf="selectedEst" class="mt-3">
+      <p class="mb-2">
+        Inicial del identificador: <strong>{{ inicial }}</strong>
+      </p>
+
+      <label class="form-label fw-bold">Número de estacionamiento (solo números)</label>
+
+      <div class="d-flex gap-2 align-items-center">
+        <div class="input-group" style="max-width: 260px;">
+          <span class="input-group-text">{{ inicial }}</span>
+          <input
+            class="form-control"
+            placeholder="Ej: 1"
+            [value]="numero"
+            (input)="onNumeroChange(($any($event.target)).value)"
+          />
+        </div>
+
+        <button class="btn btn-primary" type="button" (click)="generarQR()">
+          Generar QR
+        </button>
+
+        <button class="btn btn-outline-secondary" type="button" (click)="copiarUrl()" [disabled]="!qrValue">
+          Copiar URL
+        </button>
+      </div>
+
+      <!-- QR -->
+      <div *ngIf="qrValue" class="mt-3 text-center">
+        <img
+          [src]="'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(qrValue)"
+          alt="QR"
+        />
+        <p class="small mt-2 text-break">
+          URL: <a [href]="qrValue" target="_blank">{{ qrValue }}</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,116 @@
+<div class="container">
+  <button
+    type="button"
+    class="btn btn-secondary position-fixed top-0 end-0 m-3 shadow"
+    (click)="goBack()">
+    <i class="bi bi-arrow-left me-1"></i>
+    Regresar
+  </button>
+
+  <h1>Gestión de Bicicletas - Establecimiento</h1>
+
+  <section class="bicicletas-info">
+    <button class="btn-bicicletas" (click)="toggleBicicletas()">
+      {{ showBicicletas ? 'Ocultar' : 'Mostrar' }} Información de Bicicletas
+    </button>
+
+    <div *ngIf="showBicicletas" class="bicicletas-content">
+
+      <!-- FECHA ÚNICA -->
+      <h2>Selecciona una Fecha</h2>
+      <div class="date-input">
+        <label for="dateInput">Fecha:</label>
+        <input
+          type="date"
+          id="dateInput"
+          [(ngModel)]="selectedDate"
+          [max]="today" />
+
+        <div class="d-flex gap-2 align-items-center mt-2">
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="setToday()">Hoy</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="setYesterday()">Ayer</button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="cargarBicicletas()">Cargar Bicicletas</button>
+        </div>
+      </div>
+
+      <hr class="my-4" />
+
+      <!-- RANGO DE FECHAS -->
+      <h2>Búsqueda por Rango (Desde - Hasta)</h2>
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+          <label class="form-label">Desde:</label>
+          <input type="date" class="form-control" [(ngModel)]="desde" [max]="today" />
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label class="form-label">Hasta:</label>
+          <input type="date" class="form-control" [(ngModel)]="hasta" [max]="today" />
+        </div>
+
+        <div class="col-12 col-md-4">
+          <button
+            type="button"
+            class="btn btn-primary w-100"
+            (click)="cargarBicicletasRango()">
+            Buscar rango
+          </button>
+        </div>
+      </div>
+
+      <!-- MENSAJES -->
+      <div *ngIf="error" class="alert alert-warning mt-3 mb-0">
+        {{ error }}
+      </div>
+
+      <div *ngIf="loading" class="mt-3 d-flex align-items-center gap-2">
+        <div class="spinner-border" role="status"></div>
+        <span>Cargando bicicletas...</span>
+      </div>
+
+      <!-- TABLA -->
+      <div *ngIf="bicicletas.length > 0 && !loading" class="mt-3">
+        <h3 class="mb-3">
+          Resultados
+          <span *ngIf="selectedDate">del {{ selectedDate | date:'dd/MM/yyyy' }}</span>
+        </h3>
+
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Dueño</th>
+              <th>Marca</th>
+              <th>Establecimiento</th>
+              <th>Estacionamiento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let bicicleta of bicicletas">
+              <td>
+                {{
+                  (bicicleta.estudiante?.nombre || bicicleta.estudiante?.nombreCompleto)
+                  || bicicleta.nombre
+                  || bicicleta.dueno
+                  || bicicleta.propietario
+                  || bicicleta.rut
+                  || 'N/A'
+                }}
+              </td>
+              <td>{{ bicicleta.marca || 'N/A' }}</td>
+              <td>{{ bicicleta.establecimiento || bicicleta.identificador || bicicleta.ubicacion || 'N/A' }}</td>
+              <td>{{ bicicleta.estacionamiento || 'N/A' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="my-4" />
+
+      <!-- QR STANDALONE -->
+      <app-qr-establecimiento
+       >
+      </app-qr-establecimiento>
+
+    </div>
+  </section>
+</div>
